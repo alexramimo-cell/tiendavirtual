@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>StreetStyle by Juan Andrés</title>
+  <meta name="description" content="StreetStyle by Juan Andrés: moda urbana premium, compra hoodies, gorras y camisetas básicas en línea."/>
+
+  <style>
+    :root{
+      /* Paleta dorada y negra */
+      --bg:#0a0a0a; 
+      --panel:#1a1a1a; 
+      --card:#121212;
+      --text:#f5f5f5;
+      --muted:#bdbdbd;
+      --accent:#d4af37; /* dorado principal */
+      --ok:#daa520;
+      --warn:#e63946;
+      --info:#2a9d8f;
+      --border:#2e2e2e;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      font-family:'Segoe UI', Roboto, system-ui, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      margin:0;
+      padding:20px;
+    }
+
+    header{
+      background:var(--panel);
+      border:1px solid var(--border);
+      padding:20px;
+      border-radius:12px;
+      margin-bottom:20px;
+      text-align:center;
+    }
+
+    h1{margin:0;color:var(--accent);font-size:2em}
+    p{margin:6px 0;color:var(--muted)}
+
+    .filtros{
+      margin-top:10px;
+    }
+
+    select{
+      background:var(--card);
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:8px 10px;
+    }
+
+    #productos{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:16px;
+    }
+
+    .producto{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      text-align:center;
+      transition:transform 0.2s ease;
+    }
+
+    .producto:hover{
+      transform:scale(1.02);
+      border-color:var(--accent);
+    }
+
+    .producto img{
+      width:100%;
+      height:240px;
+      object-fit:cover;
+      border-radius:8px;
+      background:#0b0b0b;
+    }
+
+    .producto button{
+      background:var(--accent);
+      border:none;
+      color:#000;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      margin-top:10px;
+      font-weight:600;
+    }
+
+    .carrito{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:18px;
+      margin-top:30px;
+    }
+
+    .carrito h2{
+      color:var(--accent);
+    }
+
+    #lista-carrito{
+      list-style:none;
+      padding:0;
+      margin:10px 0 0;
+    }
+
+    #lista-carrito li{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+    }
+
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--text);
+      border-radius:6px;
+      padding:4px 8px;
+      cursor:pointer;
+    }
+
+    .remove{
+      background:var(--warn);
+      color:#fff;
+      border:none;
+      border-radius:6px;
+      padding:6px 10px;
+      cursor:pointer;
+    }
+
+    .totales p{margin:6px 0}
+    .totales .total{font-size:18px;color:var(--accent)}
+
+    .acciones{
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    .vaciar{
+      background:var(--warn);
+      color:#fff;
+      border:none;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    .finalizar{
+      background:var(--ok);
+      color:#000;
+      border:none;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    .pago{
+      margin-top:16px;
+      background:var(--card);
+      padding:12px;
+      border-radius:10px;
+    }
+
+    .hint{
+      background:#1a1a1a;
+      border:1px dashed var(--border);
+      padding:10px;
+      border-radius:8px;
+      color:var(--muted);
+      margin-top:16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>StreetStyle by Juan Andrés</h1>
+    <div class="filtros">
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria" name="categoria">
+        <option value="todos">Todos</option>
+        <option value="Streetwear">Streetwear</option>
+        <option value="Accesorios">Accesorios</option>
+        <option value="Basicos">Básicos</option>
+      </select>
+    </div>
+    <p>Moda urbana con actitud y estilo ✨</p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="productos" aria-live="polite"></section>
+
+    <section class="carrito" aria-label="Carrito de compras">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos en carrito: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0,00</strong></p>
+        <p>Descuento: <strong id="descuento-text">$0,00</strong></p>
+        <p>Impuestos: <strong id="impuestos-text">$0,00</strong></p>
+        <p class="total">Total: <strong id="total-text">$0,00</strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Método de pago</h3>
+        <div id="paypal-button-container" style="margin-top:10px; display:none;"></div>
+        <p class="hint">⚠️ PayPal sandbox (modo prueba). Reemplaza el Client ID si tienes uno.</p>
+      </div>
+    </section>
+
+    <div id="hints-vacios" class="hint" style="display:none"></div>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP&components=buttons,funding-eligibility"></script>
+  <script>
+    const MONEDA = 'COP';
+    const LOCALE = 'es-CO';
+    const TAX_RATE = 0.00;
+    const DESCUENTO = 0.00;
+
+    const productos = [
+      { id: 1, nombre: "Hoodie", precio: 25000, categoria: "Streetwear", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJ8BbjPYf_pfNyVJPoySG-QJITjtdXqy8D1Q&s" },
+      { id: 2, nombre: "Gorra (Classic White)", precio: 18000, categoria: "Accesorios", img: "https://img1.elyerromenu.com/images/daka/gorra-blanca-clasica/img.webp" },
+      { id: 3, nombre: "Camiseta básica negra", precio: 30000, categoria: "Basicos", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGNWRPEDOoEyi5ItCzZd4gncv3vDIk3yIHAw&s" },
+      { id: 4, nombre: "Camiseta básica blanca", precio: 18000, categoria: "Basicos", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXA-KOaxzgRKkZPhnIvWBFdosTFGWwQPjpvw&s" },
+      { id: 5, nombre: "Buso Oversize", precio: 22000, categoria: "Streetwear", img: "https://http2.mlstatic.com/D_NQ_NP_647450-MCO88019984180_072025-O.webp" }
+    ];
+
+    let carrito = new Map();
+    const el = {
+      contProds: document.getElementById('productos'),
+      lista: document.getElementById('lista-carrito'),
+      subtotal: document.getElementById('subtotal-text'),
+      impuestos: document.getElementById('impuestos-text'),
+      descuento: document.getElementById('descuento-text'),
+      total: document.getElementById('total-text'),
+      cantidad: document.getElementById('cantidad-carrito'),
+      select: document.getElementById('categoria'),
+      btnVaciar: document.getElementById('btn-vaciar'),
+      btnFinal: document.getElementById('btn-finalizar'),
+      paypal: document.getElementById('paypal-button-container'),
+      hints: document.getElementById('hints-vacios')
+    };
+
+    const money = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: MONEDA });
+
+    function renderProductos(lista){
+      el.contProds.innerHTML = '';
+      if (!lista.length){
+        el.hints.style.display='block';
+        el.hints.textContent='👋 No hay productos en esta categoría.';
+        return;
+      }
+      el.hints.style.display='none';
+      lista.forEach(p=>{
+        const card=document.createElement('article');
+        card.className='producto';
+        card.innerHTML=`
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p>Precio: <strong>${money.format(p.precio)}</strong></p>
+          <button data-add="${p.id}">Agregar al carrito</button>
+        `;
+        el.contProds.appendChild(card);
+      });
+    }
+
+    function filtrar(){
+      const sel = el.select.value;
+      const data = sel === 'todos' ? productos : productos.filter(p => p.categoria === sel);
+      renderProductos(data);
+      localStorage.setItem('filtro_categoria', sel);
+    }
+
+    function persist(){ localStorage.setItem('carrito', JSON.stringify(Array.from(carrito.entries()))); }
+    function load(){
+      const data = localStorage.getItem('carrito');
+      if (data){ carrito = new Map(JSON.parse(data)); }
+    }
+
+    function totales(){
+      const subtotal = [...carrito.values()].reduce((a,i)=> a + i.precio * i.cantidad, 0);
+      const desc = Math.min(DESCUENTO, subtotal);
+      const base = subtotal - desc;
+      const impuestos = +(base * TAX_RATE).toFixed(2);
+      const total = +(base + impuestos).toFixed(2);
+      const cantidad = [...carrito.values()].reduce((a,i)=> a + i.cantidad, 0);
+      return { subtotal, descuento:desc, impuestos, total, cantidad };
+    }
+
+    function pintarCarrito(){
+      el.lista.innerHTML='';
+      carrito.forEach(it=>{
+        const li=document.createElement('li');
+        li.innerHTML=`
+          <span>${it.nombre} — ${money.format(it.precio)} x ${it.cantidad}</span>
+          <div class="qty">
+            <button data-dec="${it.id}">−</button>
+            <span>${it.cantidad}</span>
+            <button data-inc="${it.id}">+</button>
+            <button class="remove" data-del="${it.id}">❌</button>
+          </div>`;
+        el.lista.appendChild(li);
+      });
+
+      const {subtotal,descuento,impuestos,total,cantidad} = totales();
+      el.subtotal.textContent  = money.format(subtotal);
+      el.descuento.textContent = money.format(descuento);
+      el.impuestos.textContent = money.format(impuestos);
+      el.total.textContent     = money.format(total);
+      el.cantidad.textContent  = cantidad;
+
+      el.paypal.style.display = total > 0 ? 'block' : 'none';
+      renderPayPal(total);
+    }
+
+    function add(id){
+      const p = productos.find(x=>x.id===id);
+      if(!p) return;
+      const it = carrito.get(id);
+      if(it) it.cantidad++;
+      else carrito.set(id,{...p,cantidad:1});
+      persist(); pintarCarrito();
+    }
+
+    function dec(id){
+      const it = carrito.get(id); if(!it) return;
+      it.cantidad--; if(it.cantidad<=0) carrito.delete(id);
+      persist(); pintarCarrito();
+    }
+
+    function del(id){ carrito.delete(id); persist(); pintarCarrito(); }
+
+    function renderPayPal(total){
+      if(!window.paypal) return;
+      el.paypal.innerHTML='';
+      if(total<=0) return;
+      paypal.Buttons({
+        style:{layout:'vertical'},
+        createOrder:(data,actions)=>actions.order.create({
+          purchase_units:[{amount:{value:total.toFixed(2),currency_code:MONEDA}}]
+        }),
+        onApprove:(data,actions)=>actions.order.capture().then(d=>{
+          alert(`¡Gracias ${d?.payer?.name?.given_name || 'cliente'}! Pago aprobado.`);
+          carrito.clear(); persist(); pintarCarrito();
+        })
+      }).render('#paypal-button-container');
+    }
+
+    document.addEventListener('click', e=>{
+      const addBtn=e.target.closest('[data-add]'); if(addBtn) add(+addBtn.dataset.add);
+      const incBtn=e.target.closest('[data-inc]'); if(incBtn) add(+incBtn.dataset.inc);
+      const decBtn=e.target.closest('[data-dec]'); if(decBtn) dec(+decBtn.dataset.dec);
+      const delBtn=e.target.closest('[data-del]'); if(delBtn) del(+delBtn.dataset.del);
+    });
+
+    el.select.addEventListener('change', filtrar);
+    el.btnVaciar.addEventListener('click', ()=>{ if(confirm('¿Vaciar carrito?')){ carrito.clear(); persist(); pintarCarrito(); }});
+    el.btnFinal.addEventListener('click', ()=>{ 
+      if(carrito.size===0) return alert('Carrito vacío.');
+      alert('Pedido confirmado (simulado).');
+      carrito.clear(); persist(); pintarCarrito();
+    });
+
+    (function init(){
+      load();
+      const filtro = localStorage.getItem('filtro_categoria');
+      if(filtro) el.select.value = filtro;
+      filtrar();
+      pintarCarrito();
+    })();
+  </script>
+</body>
+</html>
